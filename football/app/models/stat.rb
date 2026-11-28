@@ -14,7 +14,7 @@ class Stat < ApplicationRecord
   belongs_to :game
   belongs_to :team
 
-  enum interval: INTERVALS
+  enum :interval, INTERVALS
   def c_att
     "#{completions}/#{attempts}"
   end
