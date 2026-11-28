@@ -1,4 +1,4 @@
-FROM ruby:2-slim
+FROM ruby:3.4-slim-trixie
 
 ARG SECRET_KEY
 ENV RAILS_ENV=test

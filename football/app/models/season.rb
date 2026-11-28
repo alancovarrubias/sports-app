@@ -3,5 +3,5 @@ class Season < ApplicationRecord
   has_many :games, dependent: :destroy
   validates :year, presence: true, uniqueness: { scope: %i[league] }
   validates :league, presence: true, uniqueness: { scope: %i[year] }
-  enum league: LEAGUES
+  enum :league, LEAGUES
 end
