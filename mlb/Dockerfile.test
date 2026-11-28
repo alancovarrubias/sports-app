@@ -1,5 +1,6 @@
-FROM ruby:2-slim
+FROM ruby:3.4-slim-trixie
 
+ARG SECRET_KEY
 ENV RAILS_ENV=test
 RUN apt-get update -qq && apt-get install -y build-essential libpq-dev
 RUN mkdir /project
