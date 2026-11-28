@@ -52,6 +52,44 @@ type Line {
   total: Float
 }
 
+type NbaSeason {
+  id: ID!
+  year: Int!
+}
+
+type NbaTeam {
+  id: ID
+  abbr: String
+  city: String
+  name: String
+}
+
+type NbaGame {
+  id: ID!
+  date: String
+  awayTeam: NbaTeam
+  homeTeam: NbaTeam
+}
+
+type MlbSeason {
+  id: ID!
+  year: Int!
+}
+
+type MlbTeam {
+  id: ID
+  abbr: String
+  city: String
+  name: String
+}
+
+type MlbGame {
+  id: ID!
+  date: String
+  awayTeam: MlbTeam
+  homeTeam: MlbTeam
+}
+
 type User {
   id: ID!
   email: String!
@@ -66,6 +104,10 @@ type Query {
   currentUser: User!
   seasons: [Season!]!
   games(date: String!): [Game!]!
+  nbaSeasons: [NbaSeason!]!
+  nbaGames(seasonId: ID!): [NbaGame!]!
+  mlbSeasons: [MlbSeason!]!
+  mlbGames(seasonId: ID!): [MlbGame!]!
 }
 
 type Mutation {

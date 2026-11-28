@@ -46,6 +46,28 @@ export type Line = {
   total?: Maybe<Scalars['Float']['output']>;
 };
 
+export type MlbGame = {
+  __typename?: 'MlbGame';
+  awayTeam?: Maybe<MlbTeam>;
+  date?: Maybe<Scalars['String']['output']>;
+  homeTeam?: Maybe<MlbTeam>;
+  id: Scalars['ID']['output'];
+};
+
+export type MlbSeason = {
+  __typename?: 'MlbSeason';
+  id: Scalars['ID']['output'];
+  year: Scalars['Int']['output'];
+};
+
+export type MlbTeam = {
+  __typename?: 'MlbTeam';
+  abbr?: Maybe<Scalars['String']['output']>;
+  city?: Maybe<Scalars['String']['output']>;
+  id?: Maybe<Scalars['ID']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+};
+
 export type Mutation = {
   __typename?: 'Mutation';
   login: AuthPayload;
@@ -57,16 +79,52 @@ export type MutationLoginArgs = {
   password: Scalars['String']['input'];
 };
 
+export type NbaGame = {
+  __typename?: 'NbaGame';
+  awayTeam?: Maybe<NbaTeam>;
+  date?: Maybe<Scalars['String']['output']>;
+  homeTeam?: Maybe<NbaTeam>;
+  id: Scalars['ID']['output'];
+};
+
+export type NbaSeason = {
+  __typename?: 'NbaSeason';
+  id: Scalars['ID']['output'];
+  year: Scalars['Int']['output'];
+};
+
+export type NbaTeam = {
+  __typename?: 'NbaTeam';
+  abbr?: Maybe<Scalars['String']['output']>;
+  city?: Maybe<Scalars['String']['output']>;
+  id?: Maybe<Scalars['ID']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+};
+
 export type Query = {
   __typename?: 'Query';
   currentUser: User;
   games: Array<Game>;
+  mlbGames: Array<MlbGame>;
+  mlbSeasons: Array<MlbSeason>;
+  nbaGames: Array<NbaGame>;
+  nbaSeasons: Array<NbaSeason>;
   seasons: Array<Season>;
 };
 
 
 export type QueryGamesArgs = {
   date: Scalars['String']['input'];
+};
+
+
+export type QueryMlbGamesArgs = {
+  seasonId: Scalars['ID']['input'];
+};
+
+
+export type QueryNbaGamesArgs = {
+  seasonId: Scalars['ID']['input'];
 };
 
 export type Season = {
@@ -193,7 +251,13 @@ export type ResolversTypes = {
   ID: ResolverTypeWrapper<Scalars['ID']['output']>;
   Int: ResolverTypeWrapper<Scalars['Int']['output']>;
   Line: ResolverTypeWrapper<Line>;
+  MlbGame: ResolverTypeWrapper<MlbGame>;
+  MlbSeason: ResolverTypeWrapper<MlbSeason>;
+  MlbTeam: ResolverTypeWrapper<MlbTeam>;
   Mutation: ResolverTypeWrapper<{}>;
+  NbaGame: ResolverTypeWrapper<NbaGame>;
+  NbaSeason: ResolverTypeWrapper<NbaSeason>;
+  NbaTeam: ResolverTypeWrapper<NbaTeam>;
   Query: ResolverTypeWrapper<{}>;
   Season: ResolverTypeWrapper<Season>;
   Stat: ResolverTypeWrapper<Stat>;
@@ -212,7 +276,13 @@ export type ResolversParentTypes = {
   ID: Scalars['ID']['output'];
   Int: Scalars['Int']['output'];
   Line: Line;
+  MlbGame: MlbGame;
+  MlbSeason: MlbSeason;
+  MlbTeam: MlbTeam;
   Mutation: {};
+  NbaGame: NbaGame;
+  NbaSeason: NbaSeason;
+  NbaTeam: NbaTeam;
   Query: {};
   Season: Season;
   Stat: Stat;
@@ -252,13 +322,61 @@ export type LineResolvers<ContextType = any, ParentType extends ResolversParentT
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
+export type MlbGameResolvers<ContextType = any, ParentType extends ResolversParentTypes['MlbGame'] = ResolversParentTypes['MlbGame']> = {
+  awayTeam?: Resolver<Maybe<ResolversTypes['MlbTeam']>, ParentType, ContextType>;
+  date?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  homeTeam?: Resolver<Maybe<ResolversTypes['MlbTeam']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type MlbSeasonResolvers<ContextType = any, ParentType extends ResolversParentTypes['MlbSeason'] = ResolversParentTypes['MlbSeason']> = {
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  year?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type MlbTeamResolvers<ContextType = any, ParentType extends ResolversParentTypes['MlbTeam'] = ResolversParentTypes['MlbTeam']> = {
+  abbr?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  city?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  id?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
+  name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
 export type MutationResolvers<ContextType = any, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
   login?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationLoginArgs, 'email' | 'password'>>;
+};
+
+export type NbaGameResolvers<ContextType = any, ParentType extends ResolversParentTypes['NbaGame'] = ResolversParentTypes['NbaGame']> = {
+  awayTeam?: Resolver<Maybe<ResolversTypes['NbaTeam']>, ParentType, ContextType>;
+  date?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  homeTeam?: Resolver<Maybe<ResolversTypes['NbaTeam']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type NbaSeasonResolvers<ContextType = any, ParentType extends ResolversParentTypes['NbaSeason'] = ResolversParentTypes['NbaSeason']> = {
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  year?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type NbaTeamResolvers<ContextType = any, ParentType extends ResolversParentTypes['NbaTeam'] = ResolversParentTypes['NbaTeam']> = {
+  abbr?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  city?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  id?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
+  name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type QueryResolvers<ContextType = any, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
   currentUser?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
   games?: Resolver<Array<ResolversTypes['Game']>, ParentType, ContextType, RequireFields<QueryGamesArgs, 'date'>>;
+  mlbGames?: Resolver<Array<ResolversTypes['MlbGame']>, ParentType, ContextType, RequireFields<QueryMlbGamesArgs, 'seasonId'>>;
+  mlbSeasons?: Resolver<Array<ResolversTypes['MlbSeason']>, ParentType, ContextType>;
+  nbaGames?: Resolver<Array<ResolversTypes['NbaGame']>, ParentType, ContextType, RequireFields<QueryNbaGamesArgs, 'seasonId'>>;
+  nbaSeasons?: Resolver<Array<ResolversTypes['NbaSeason']>, ParentType, ContextType>;
   seasons?: Resolver<Array<ResolversTypes['Season']>, ParentType, ContextType>;
 };
 
@@ -311,7 +429,13 @@ export type Resolvers<ContextType = any> = {
   AuthPayload?: AuthPayloadResolvers<ContextType>;
   Game?: GameResolvers<ContextType>;
   Line?: LineResolvers<ContextType>;
+  MlbGame?: MlbGameResolvers<ContextType>;
+  MlbSeason?: MlbSeasonResolvers<ContextType>;
+  MlbTeam?: MlbTeamResolvers<ContextType>;
   Mutation?: MutationResolvers<ContextType>;
+  NbaGame?: NbaGameResolvers<ContextType>;
+  NbaSeason?: NbaSeasonResolvers<ContextType>;
+  NbaTeam?: NbaTeamResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
   Season?: SeasonResolvers<ContextType>;
   Stat?: StatResolvers<ContextType>;

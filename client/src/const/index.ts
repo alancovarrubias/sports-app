@@ -5,4 +5,6 @@ export enum Paths {
   Login = '/login',
   Home = '/home',
   Games = '/games',
+  NbaGames = '/nba/games',
+  MlbGames = '/mlb/games',
 }
