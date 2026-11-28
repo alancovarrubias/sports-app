@@ -20,7 +20,7 @@ RSpec.describe 'Authentication', type: :request do
 
   describe 'GET /auth/verify' do
     let!(:user) { FactoryBot.create(:user) }
-    let!(:token) { JWT.encode({ id: user.id, email: user.email }, Rails.application.secrets.secret_key_base) }
+    let!(:token) { JWT.encode({ id: user.id, email: user.email }, Rails.application.secret_key_base) }
 
     it 'returns success and user_id for a valid token' do
       get '/auth/verify', headers: { 'Authorization' => "Bearer #{token}" }

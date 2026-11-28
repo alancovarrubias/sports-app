@@ -25,11 +25,11 @@ class AuthenticationController < ApplicationController
 
   def generate_token(user)
     payload = { id: user.id, email: user.email }
-    JWT.encode(payload, Rails.application.secrets.secret_key_base)
+    JWT.encode(payload, Rails.application.secret_key_base)
   end
 
   def decode_token(token)
-    JWT.decode(token, Rails.application.secrets.secret_key_base).first
+    JWT.decode(token, Rails.application.secret_key_base).first
   rescue JWT::DecodeError
     nil
   end
