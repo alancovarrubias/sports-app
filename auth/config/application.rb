@@ -34,6 +34,6 @@ module Auth
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
     config.middleware.use ActionDispatch::Flash
-    config.secret_key_base = ENV['SECRET_KEY']
+    config.secret_key_base = ENV['SECRET_KEY_BASE']
   end
 end
