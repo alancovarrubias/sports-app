@@ -34,6 +34,34 @@ const resolvers: Resolvers = {
         return data
       }
     ),
+    nbaSeasons: withAuthentication(
+      async (_root, _args, { dataSources: { nbaApi } }) => {
+        return await nbaApi.fetchSeasons();
+      }
+    ),
+    nbaGames: withAuthentication(
+      async (_root, { seasonId }, { dataSources: { nbaApi } }) => {
+        return await nbaApi.fetchGames(seasonId);
+      }
+    ),
+    mlbSeasons: withAuthentication(
+      async (_root, _args, { dataSources: { mlbApi } }) => {
+        return await mlbApi.fetchSeasons();
+      }
+    ),
+    mlbGames: withAuthentication(
+      async (_root, { seasonId }, { dataSources: { mlbApi } }) => {
+        return await mlbApi.fetchGames(seasonId);
+      }
+    ),
+  },
+  NbaGame: {
+    awayTeam: (game: any) => game.away_team,
+    homeTeam: (game: any) => game.home_team,
+  },
+  MlbGame: {
+    awayTeam: (game: any) => game.away_team,
+    homeTeam: (game: any) => game.home_team,
   },
   Mutation: {
     login: async (_root, args, { dataSources: { authApi } }) => {

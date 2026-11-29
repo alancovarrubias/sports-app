@@ -37,6 +37,48 @@ export const LINE_DATA = gql`
   }
 `
 
+export const NBA_TEAM_DATA = gql`
+  fragment NbaTeamData on NbaTeam {
+    id
+    name
+  }
+`
+
+export const NBA_GAME_DATA = gql`
+  fragment NbaGameData on NbaGame {
+    id
+    date
+    awayTeam {
+      ...NbaTeamData
+    }
+    homeTeam {
+      ...NbaTeamData
+    }
+  }
+  ${NBA_TEAM_DATA}
+`
+
+export const MLB_TEAM_DATA = gql`
+  fragment MlbTeamData on MlbTeam {
+    id
+    name
+  }
+`
+
+export const MLB_GAME_DATA = gql`
+  fragment MlbGameData on MlbGame {
+    id
+    date
+    awayTeam {
+      ...MlbTeamData
+    }
+    homeTeam {
+      ...MlbTeamData
+    }
+  }
+  ${MLB_TEAM_DATA}
+`
+
 export const GAME_DATA = gql`
   fragment GameData on Game {
     id

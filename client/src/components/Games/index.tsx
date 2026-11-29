@@ -4,6 +4,7 @@ import { useQuery, useSubscription } from '@apollo/client'
 import { GAMES_QUERY, GAME_UPDATED_SUBSCRIPTION } from 'app/apollo/queries'
 import GameTable from './GameTable'
 import { convertTime, getColor, getOrder, changeDate, todayDate } from './helpers'
+import BackendNav from 'app/components/BackendNav'
 import _ from 'lodash'
 
 function firstStat({ gameFinished, firstHalfStat, fullGameStat }) {
@@ -83,6 +84,7 @@ const Games = (): JSX.Element => {
   })
   return (
     <>
+      <BackendNav />
       <div className="dateselect">
         <h1>{date} Football Games</h1>
         <button className="btn btn-danger" onClick={onRefresh}>Refresh</button>
