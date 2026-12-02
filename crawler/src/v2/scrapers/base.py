@@ -13,7 +13,11 @@ class BaseScraper(ABC):
     def __init__(self, url=None):
         self.driver = init_driver()
         if url:
-            self.fetch(url)
+            try:
+                self.fetch(url)
+            except Exception:
+                self.driver.quit()
+                raise
 
     def fetch(self, url):
         self.retry_on_navigation(lambda: self._load(url))
