@@ -16,7 +16,7 @@ class BaseScraper(ABC):
             try:
                 self.fetch(url)
             except Exception:
-                self.driver.quit()
+                self._shutdown_driver()
                 raise
 
     def fetch(self, url):
@@ -40,8 +40,17 @@ class BaseScraper(ABC):
         return self
 
     def __exit__(self, exc_type, exc_value, traceback):
-        if self.driver:
-            self.driver.quit()
+        self._shutdown_driver()
+
+    def _shutdown_driver(self):
+        driver = self.driver
+        if not driver:
+            return
+        self.driver = None
+        try:
+            driver.quit()
+        except Exception:
+            pass
 
     def __getattr__(self, name):
         return getattr(ElementWrapper(self.driver), name)
