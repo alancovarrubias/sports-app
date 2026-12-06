@@ -9,11 +9,7 @@ class MlbSyncRosterJob < ApplicationJob
     players_data = Crawler.players(season: year, team: team_abbr)
     players_data[:players].each { |player_data| build_player(season, team, player_data) }
 
-    if remaining_abbrs.any?
-      MlbSyncRosterJob.set(queue: queue_name).perform_later(year, remaining_abbrs)
-    else
-      season.teams.each { |t| MlbSyncScheduleJob.set(queue: queue_name).perform_later(year, t.abbr) }
-    end
+    MlbSyncRosterJob.set(queue: queue_name).perform_later(year, remaining_abbrs) if remaining_abbrs.any?
   end
 
   private

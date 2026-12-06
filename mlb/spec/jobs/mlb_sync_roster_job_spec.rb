@@ -21,24 +21,21 @@ RSpec.describe MlbSyncRosterJob, type: :job do
     expect(player).to have_attributes(name: 'stale', position: '1B')
   end
 
-  it 'chains to the next team instead of the schedule fan-out when teams remain' do
+  it 'chains to the next team when teams remain' do
     FactoryBot.create(:team, season: season, abbr: 'BOS')
     job = described_class.new(2023, %w[NYY BOS])
     job.queue_name = 'backfill'
     job.perform_now
 
     expect(MlbSyncRosterJob).to have_been_enqueued.on_queue('backfill').with(2023, ['BOS'])
-    expect(MlbSyncScheduleJob).not_to have_been_enqueued
   end
 
-  it 'fans out a schedule sync for every team in the season, not just the ones in its own chain' do
-    FactoryBot.create(:team, season: season, abbr: 'BOS')
+  it "doesn't enqueue anything once the chain completes -- schedule/stats sync is a separate phase" do
     job = described_class.new(2023, ['NYY'])
     job.queue_name = 'backfill'
     job.perform_now
 
-    expect(MlbSyncScheduleJob).to have_been_enqueued.on_queue('backfill').with(2023, 'NYY')
-    expect(MlbSyncScheduleJob).to have_been_enqueued.on_queue('backfill').with(2023, 'BOS')
     expect(MlbSyncRosterJob).not_to have_been_enqueued
+    expect(MlbSyncScheduleJob).not_to have_been_enqueued
   end
 end
