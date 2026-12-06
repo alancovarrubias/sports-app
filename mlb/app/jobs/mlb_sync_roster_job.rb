@@ -12,7 +12,7 @@ class MlbSyncRosterJob < ApplicationJob
     if remaining_abbrs.any?
       MlbSyncRosterJob.set(queue: queue_name).perform_later(year, remaining_abbrs)
     else
-      MlbBackfillGate.season_roster_complete!(queue: queue_name)
+      MlbBackfillGate.season_roster_complete!(year: year, queue: queue_name)
     end
   end
 
