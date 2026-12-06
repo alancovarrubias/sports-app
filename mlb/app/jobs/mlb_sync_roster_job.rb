@@ -9,7 +9,11 @@ class MlbSyncRosterJob < ApplicationJob
     players_data = Crawler.players(season: year, team: team_abbr)
     players_data[:players].each { |player_data| build_player(season, team, player_data) }
 
-    MlbSyncRosterJob.set(queue: queue_name).perform_later(year, remaining_abbrs) if remaining_abbrs.any?
+    if remaining_abbrs.any?
+      MlbSyncRosterJob.set(queue: queue_name).perform_later(year, remaining_abbrs)
+    else
+      MlbBackfillGate.season_roster_complete!(queue: queue_name)
+    end
   end
 
   private

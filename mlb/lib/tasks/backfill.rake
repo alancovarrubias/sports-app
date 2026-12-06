@@ -1,17 +1,15 @@
 namespace :backfill do
-  desc 'Seed the roster phase for every season -- MlbSyncTeamsJob fans out the rest of its own roster chain'
-  task seed_rosters: :environment do
-    (2016..2025).each do |year|
-      MlbSyncTeamsJob.set(queue: :backfill).perform_later(year)
-    end
+  desc 'Seed every season: MlbSyncTeamsJob fans out its own roster chain, then the schedule/stats phase ' \
+       'auto-starts once every season has finished rostering'
+  task seed: :environment do
+    years = (2016..2025).to_a
+    MlbBackfillGate.start!(years.size)
+    years.each { |year| MlbSyncTeamsJob.set(queue: :backfill).perform_later(year) }
   end
 
-  desc "Seed the schedule/stats phase for every team in the DB -- run only once seed_rosters's queue has fully drained"
+  desc 'Manually (re-)seed the schedule/stats phase for every team in the DB -- seed already triggers this ' \
+       'automatically once rosters finish; use this only to re-run it by hand'
   task seed_schedules: :environment do
-    Season.find_each do |season|
-      season.teams.find_each do |team|
-        MlbSyncScheduleJob.set(queue: :backfill).perform_later(season.year, team.abbr)
-      end
-    end
+    MlbBackfillGate.seed_schedules!(queue: :backfill)
   end
 end
