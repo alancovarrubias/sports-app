@@ -9,41 +9,33 @@ RSpec.describe MlbBackfillGate do
   let!(:team_b) { FactoryBot.create(:team, season: season_b, abbr: 'BOS') }
 
   after do
-    Sidekiq.redis do |conn|
-      conn.del(described_class::REDIS_KEY)
-      conn.del(described_class::COMPLETED_SEASONS_KEY)
-    end
+    Sidekiq.redis { |conn| conn.del(described_class::COMPLETED_SEASONS_KEY) }
     clear_enqueued_jobs
   end
 
   describe '.season_roster_complete!' do
-    it "doesn't seed schedules until every season has checked in" do
-      described_class.start!(2)
+    it 'seeds a schedule sync for every team in that season as soon as it checks in' do
       described_class.season_roster_complete!(year: 2022, queue: 'backfill')
-
-      expect(MlbSyncScheduleJob).not_to have_been_enqueued
-    end
-
-    it 'seeds a schedule sync for every team in every season once the last one checks in' do
-      described_class.start!(2)
-      described_class.season_roster_complete!(year: 2022, queue: 'backfill')
-      described_class.season_roster_complete!(year: 2023, queue: 'backfill')
 
       expect(MlbSyncScheduleJob).to have_been_enqueued.on_queue('backfill').with(2022, 'NYY')
-      expect(MlbSyncScheduleJob).to have_been_enqueued.on_queue('backfill').with(2023, 'BOS')
     end
 
-    it 'ignores a duplicate check-in for a season that already completed, instead of double-decrementing' do
-      described_class.start!(2)
+    it "doesn't touch a different season that hasn't checked in yet" do
+      described_class.season_roster_complete!(year: 2022, queue: 'backfill')
+
+      expect(MlbSyncScheduleJob).not_to have_been_enqueued.with(2023, 'BOS')
+    end
+
+    it 'ignores a duplicate check-in for a season that already completed, instead of double-seeding' do
       described_class.season_roster_complete!(year: 2022, queue: 'backfill')
       described_class.season_roster_complete!(year: 2022, queue: 'backfill')
 
-      expect(MlbSyncScheduleJob).not_to have_been_enqueued
+      expect(MlbSyncScheduleJob).to have_been_enqueued.on_queue('backfill').with(2022, 'NYY').exactly(1).times
     end
   end
 
   describe '.seed_schedules!' do
-    it 'enqueues a schedule sync for every team in every season, regardless of the countdown' do
+    it 'enqueues a schedule sync for every team in every season' do
       described_class.seed_schedules!(queue: 'backfill')
 
       expect(MlbSyncScheduleJob).to have_been_enqueued.on_queue('backfill').with(2022, 'NYY')

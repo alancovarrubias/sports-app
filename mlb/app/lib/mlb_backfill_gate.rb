@@ -1,25 +1,23 @@
 class MlbBackfillGate
-  REDIS_KEY = 'mlb:backfill:seasons_remaining'.freeze
   COMPLETED_SEASONS_KEY = 'mlb:backfill:seasons_completed'.freeze
 
-  def self.start!(season_count)
-    Sidekiq.redis do |conn|
-      conn.set(REDIS_KEY, season_count)
-      conn.del(COMPLETED_SEASONS_KEY)
-    end
+  def self.start!
+    Sidekiq.redis { |conn| conn.del(COMPLETED_SEASONS_KEY) }
   end
 
   def self.season_roster_complete!(year:, queue:)
     newly_completed = Sidekiq.redis { |conn| conn.sadd(COMPLETED_SEASONS_KEY, year) }
     return unless newly_completed.positive?
 
-    remaining = Sidekiq.redis { |conn| conn.decr(REDIS_KEY) }
-    seed_schedules!(queue: queue) if remaining.zero?
+    seed_season_schedules!(year: year, queue: queue)
+  end
+
+  def self.seed_season_schedules!(year:, queue:)
+    season = Season.find_by!(year: year)
+    season.teams.find_each { |team| MlbSyncScheduleJob.set(queue: queue).perform_later(season.year, team.abbr) }
   end
 
   def self.seed_schedules!(queue:)
-    Season.find_each do |season|
-      season.teams.find_each { |team| MlbSyncScheduleJob.set(queue: queue).perform_later(season.year, team.abbr) }
-    end
+    Season.find_each { |season| seed_season_schedules!(year: season.year, queue: queue) }
   end
 end
