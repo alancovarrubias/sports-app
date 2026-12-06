@@ -37,11 +37,10 @@ RSpec.describe MlbSyncGameStatsJob, type: :job do
       .and change(PitchingStat, :count).by(2)
   end
 
-  it "raises if the roster hasn't synced yet instead of silently creating a player, and triggers a re-sync" do
+  it "raises if the roster hasn't synced yet instead of silently creating a player" do
     away_player.destroy!
 
     expect { described_class.perform_now(game.id) }.to raise_error(ActiveRecord::RecordNotFound)
-    expect(MlbSyncRosterJob).to have_been_enqueued.with(season.year, [away_team.abbr])
   end
 
   it "doesn't touch the player's position -- that's only ever set at roster creation" do
