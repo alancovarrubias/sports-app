@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe MlbSyncGameStatsJob, type: :job do
+  include ActiveJob::TestHelper
+
   let!(:season) { FactoryBot.create(:season, year: 2023) }
   let!(:home_team) { FactoryBot.create(:team, season: season, abbr: 'NYY') }
   let!(:away_team) { FactoryBot.create(:team, season: season, abbr: 'BOS') }
@@ -31,16 +33,19 @@ RSpec.describe MlbSyncGameStatsJob, type: :job do
 
   before { allow(Crawler).to receive(:stats).and_return(stats_data) }
 
+  after { clear_enqueued_jobs }
+
   it 'persists a batting and pitching stat for each team, and a batting stat for each player row' do
     expect { described_class.perform_now(game.id) }
       .to change(BattingStat, :count).by(4)
       .and change(PitchingStat, :count).by(2)
   end
 
-  it "raises if the roster hasn't synced yet instead of silently creating a player" do
+  it "re-syncs the missing player's team and raises, instead of silently creating a player" do
     away_player.destroy!
 
     expect { described_class.perform_now(game.id) }.to raise_error(ActiveRecord::RecordNotFound)
+    expect(MlbSyncRosterJob).to have_been_enqueued.with(2023, ['BOS'])
   end
 
   it "doesn't touch the player's position -- that's only ever set at roster creation" do

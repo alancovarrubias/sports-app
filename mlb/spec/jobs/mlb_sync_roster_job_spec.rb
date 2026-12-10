@@ -39,7 +39,7 @@ RSpec.describe MlbSyncRosterJob, type: :job do
     job.queue_name = 'backfill'
     job.perform_now
 
-    expect(MlbBackfillGate).to have_received(:season_roster_complete!).with(queue: 'backfill')
+    expect(MlbBackfillGate).to have_received(:season_roster_complete!).with(year: 2023, queue: 'backfill')
     expect(MlbSyncRosterJob).not_to have_been_enqueued
   end
 end

@@ -21,3 +21,9 @@ def test_parse_data(loaded):
         "position": "C",
     }
     assert all(p["name"] and p["abbr"] for p in players)
+
+
+def test_parse_data_includes_pitchers_with_no_plate_appearances(loaded):
+    players = loaded.parse_data()["players"]
+
+    assert {"name": "Gerrit Cole", "abbr": "colege01", "position": "SP"} in players
