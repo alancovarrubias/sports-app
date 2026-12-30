@@ -11,7 +11,10 @@ RUN sh -c 'echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable 
 # Updating apt to see and install Google Chrome
 
 RUN apt-get -y update
-RUN apt-get install -y google-chrome-stable
+RUN apt-get install -y google-chrome-stable tini
+
+# tini as PID 1 reaps zombie chrome/chromedriver children left behind by crashed scrapes.
+ENTRYPOINT ["/usr/bin/tini", "--"]
 
 # Set display port as an environment variable
 ENV DISPLAY=:99

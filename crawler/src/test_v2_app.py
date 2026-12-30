@@ -33,7 +33,8 @@ def test_lines(client, mock_scrape):
     resp = client.get("/api/football/lines?league=nfl&week=6&year=2023")
     assert resp.status_code == 200
     mock_scrape.assert_called_once_with(
-        LinesScraper, "https://www.scoresandodds.com/nfl?week=2023-reg-6"
+        LinesScraper, "https://www.scoresandodds.com/nfl?week=2023-reg-6",
+        sport="nfl", resource_type="lines", cache_key="20236"
     )
 
 
@@ -43,6 +44,7 @@ def test_games_schedule(client, mock_scrape):
     mock_scrape.assert_called_once_with(
         ScheduleScraper,
         "https://www.espn.com/nfl/schedule/_/week/1/year/2023/seasontype/2",
+        sport="nfl", resource_type="games", cache_key="20231"
     )
 
 
@@ -61,6 +63,7 @@ def test_playbyplay(client, mock_scrape):
         PlayByPlayScraper,
         "https://www.espn.com/college-football/playbyplay/_/gameId/12345",
         1,
+        sport="cfb80", resource_type="playbyplay", cache_key="12345"
     )
 
 
@@ -71,6 +74,7 @@ def test_playbyplay_defaults_to_nfl(client, mock_scrape):
         PlayByPlayScraper,
         "https://www.espn.com/nfl/playbyplay/_/gameId/12345",
         1,
+        sport="nfl", resource_type="playbyplay", cache_key="12345"
     )
 
 
@@ -82,6 +86,7 @@ def test_nba_teams(client, mock_scrape):
     mock_scrape.assert_called_once_with(
         NbaTeamsScraper,
         "https://www.basketball-reference.com/leagues/NBA_2024_standings.html",
+        sport="nba", resource_type="teams", cache_key="2024"
     )
 
 
@@ -93,6 +98,7 @@ def test_nba_stats(client, mock_scrape):
         "https://www.basketball-reference.com/boxscores/202310240DEN.html",
         "LAL",
         "DEN",
+        sport="nba", resource_type="stats", cache_key="202310240DEN"
     )
 
 
@@ -112,6 +118,7 @@ def test_mlb_teams(client, mock_scrape):
     mock_scrape.assert_called_once_with(
         MlbTeamsScraper,
         "https://www.baseball-reference.com/leagues/MLB/2024.shtml",
+        sport="mlb", resource_type="teams", cache_key="2024"
     )
 
 
@@ -121,6 +128,7 @@ def test_mlb_team_games(client, mock_scrape):
     mock_scrape.assert_called_once_with(
         MlbGamesScraper,
         "https://www.baseball-reference.com/teams/NYY/2024-schedule-scores.shtml",
+        sport="mlb", resource_type="games", cache_key="NYY2024"
     )
 
 
@@ -130,6 +138,7 @@ def test_mlb_forecast(client, mock_scrape):
     mock_scrape.assert_called_once_with(
         ForecastScraper,
         "https://www.wunderground.com/hourly/us/ny/the-bronx/10451/date/2026-03-06",
+        sport="mlb", resource_type="forecast", cache_key="NYY2026-03-06"
     )
 
 
@@ -137,5 +146,6 @@ def test_mlb_lineups(client, mock_scrape):
     resp = client.get("/api/mlb/lineups")
     assert resp.status_code == 200
     mock_scrape.assert_called_once_with(
-        LineupsScraper, "https://www.baseballpress.com/lineups"
+        LineupsScraper, "https://www.baseballpress.com/lineups",
+        sport="mlb", resource_type="lineups", cache_key=None
     )
